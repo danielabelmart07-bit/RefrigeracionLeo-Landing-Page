@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Refrigeración Leo | Servicio Técnico a Domicilio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#38bdf8',
+              500: '#0284c7',
+              600: '#0b4f8c',
+              700: '#0c3d6d',
+              800: '#0b2d52',
+              900: '#071d36',
+              950: '#041224',
+            },
+            frost: {
+              light: '#e0f2fe',
+              glow: '#7dd3fc',
+              cyan: '#22d3ee',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased overflow-x-clip">
+
+  <!-- Toast for 24°C Eco Tip -->
+  <div id="ecoToast" role="status" aria-live="polite"
+    class="fixed left-4 right-4 bottom-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 hidden sm:max-w-xs rounded-2xl border border-cyan-200 dark:border-cyan-800/70 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm p-4 shadow-xl toast-enter">
+    <div class="flex items-start gap-3">
+      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-100 dark:bg-cyan-900/50 text-cyan-700 dark:text-cyan-300 font-mono text-xs font-bold">
+        24°C
+      </div>
+      <div class="flex-1">
+        <p class="text-sm font-semibold text-slate-900 dark:text-white">Modo Ahorro Recomendado</p>
+        <p class="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          Mantener el aire en <strong>24°C</strong> y la heladera bien sellada cuida el motor y baja el consumo eléctrico.
+        </p>
+      </div>
+      <button id="closeEcoToast" type="button" class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" aria-label="Cerrar aviso">✕</button>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-sm md:backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
+
+      <!-- Izquierda: Brand -->
+      <a href="#" class="flex items-center gap-2.5 group justify-self-start whitespace-nowrap">
+        <div class="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-brand-600 text-white shadow-md shadow-brand-600/20 group-hover:bg-brand-500 transition-colors">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="22"></line>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="m20 16-4-4 4-4"></path>
+            <path d="m4 8 4 4-4 4"></path>
+            <path d="m16 4-4 4-4-4"></path>
+            <path d="m8 20 4-4 4 4"></path>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="block text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Refrigeración Leo</span>
+          <span class="block text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-brand-600 dark:text-sky-400">Servicio Técnico</span>
+        </div>
+      </a>
+
+      <!-- Centro exacto: Desktop Nav -->
+      <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-6 lg:gap-7 justify-self-center whitespace-nowrap text-sm font-medium text-slate-600 dark:text-slate-300">
+        <a href="#servicios" class="hover:text-brand-600 dark:hover:text-sky-400 transition-colors">Servicios</a>
+        <a href="#como-trabajamos" class="hover:text-brand-600 dark:hover:text-sky-400 transition-colors">Cómo trabajamos</a>
+        <a href="#garantia" class="hover:text-brand-600 dark:hover:text-sky-400 transition-colors">Garantía</a>
+        <a href="#faq" class="hover:text-brand-600 dark:hover:text-sky-400 transition-colors">Preguntas</a>
+      </nav>
+
+      <!-- Derecha: Modo oscuro + Consultar + Menú móvil -->
+      <div class="flex items-center gap-2 sm:gap-2.5 justify-self-end whitespace-nowrap">
+        <button id="themeToggle" type="button" aria-label="Cambiar modo oscuro"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          <svg class="hidden dark:block h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="block dark:hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <a href="#contacto"
+          class="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-95 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition">
+          <span>Consultar</span>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileMenu"
+          class="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 active:scale-95 transition">
+          <svg id="menuIconOpen" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
+          <svg id="menuIconClose" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <nav id="mobileMenu" aria-label="Menú móvil"
+      class="hidden md:hidden border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-3 shadow-lg">
+      <div class="flex flex-col gap-1">
+        <a href="#servicios" class="mobile-nav-link rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900">Servicios</a>
+        <a href="#como-trabajamos" class="mobile-nav-link rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900">Cómo trabajamos</a>
+        <a href="#garantia" class="mobile-nav-link rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900">Garantía</a>
+        <a href="#faq" class="mobile-nav-link rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900">Preguntas</a>
+        <a href="#contacto" class="mobile-nav-link mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white">
+          Consultar por WhatsApp
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden tech-grid lg:min-h-[calc(100svh-69px)] flex items-center">
+    <div class="pointer-events-none hidden sm:block absolute -top-24 left-1/2 -z-10 h-80 w-80 -translate-x-1/2 rounded-full bg-sky-300/25 dark:bg-sky-500/15 blur-3xl"></div>
+    <div class="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 lg:gap-12 lg:py-12 lg:grid-cols-12">
+      <!-- Left Copy -->
+      <div class="lg:col-span-7">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center gap-2 rounded-full border border-brand-200 dark:border-sky-800 bg-white dark:bg-slate-900 px-3 py-1 text-[11px] sm:text-xs font-medium text-brand-700 dark:text-sky-300 shadow-sm">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            Atención a domicilio · GBA y CABA · 13 a 21 hs
+          </div>
+
+          <!-- 24°C Eco Indicator Pill -->
+          <button id="ecoBadgeBtn" type="button" title="Ver consejo de ahorro energético"
+            class="inline-flex items-center gap-1.5 rounded-full border border-brand-200 dark:border-sky-800 bg-white dark:bg-slate-900 px-3 py-1 text-[11px] sm:text-xs font-mono font-semibold text-brand-700 dark:text-sky-300 hover:border-cyan-400 dark:hover:border-cyan-500 active:scale-95 transition shadow-sm">
+            <span class="h-2 w-2 rounded-full bg-cyan-500 animate-pulse"></span>
+            24°C <span class="font-sans font-medium text-brand-700 dark:text-sky-300">Modo Ahorro</span>
+          </button>
+        </div>
+
+        <h1 class="mt-4 text-[2rem] leading-[1.15] font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:leading-[1.1]">
+          Tu <span class="text-brand-600 dark:text-sky-400">heladera</span> o <span class="text-brand-600 dark:text-sky-400">lavarropas</span> andando como nuevo, en tu casa y sin vueltas.
+        </h1>
+
+        <p class="mt-4 max-w-xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+          En <strong>Refrigeración Leo</strong> combinamos oficio técnico real, atención a domicilio y buena onda. Revisamos, explicamos claro qué tiene tu equipo y lo reparamos con garantía escrita.
+        </p>
+
+        <div class="mt-6 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+          <a href="#contacto"
+            class="inline-flex w-full sm:w-auto min-h-[46px] items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition-all md:hover:-translate-y-0.5">
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            Pedir visita por WhatsApp
+          </a>
+          <a href="#servicios"
+            class="inline-flex w-full sm:w-auto min-h-[46px] items-center justify-center rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-5 py-3.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-brand-400 dark:hover:border-sky-500 active:scale-[0.98] transition">
+            Ver qué reparamos
+          </a>
+        </div>
+
+        <!-- Quick trust points -->
+        <div class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+          <span class="flex items-center gap-1.5">
+            <svg class="h-4 w-4 shrink-0 text-sky-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Trato directo con Leo
+          </span>
+          <span class="flex items-center gap-1.5">
+            <svg class="h-4 w-4 shrink-0 text-sky-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Diagnóstico claro antes de arreglar
+          </span>
+          <span class="flex items-center gap-1.5">
+            <svg class="h-4 w-4 shrink-0 text-sky-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Garantía escrita
+          </span>
+        </div>
+      </div>
+
+      <!-- Right Visual: Manómetro / Presostato Status Card -->
+      <div class="hidden lg:block lg:col-span-5">
+        <div class="frost-card rounded-3xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-5 sm:p-6 shadow-xl">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-400">Manómetro · Estado</p>
+              <h2 class="mt-0.5 text-base sm:text-lg font-bold text-slate-900 dark:text-white">Presión de Servicio Óptima</h2>
+            </div>
+            <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 px-2.5 py-1 font-mono text-[10px] sm:text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+              EN LÍNEA
+            </span>
+          </div>
+
+          <!-- SVG Manometer Gauge -->
+          <div class="my-4 sm:my-5 flex flex-col items-center justify-center rounded-2xl bg-slate-50 dark:bg-slate-950/70 p-4 border border-slate-200/70 dark:border-slate-800">
+            <svg viewBox="0 0 200 115" class="w-full max-w-[210px] sm:max-w-[230px]" aria-hidden="true">
+              <path d="M 24 92 A 76 76 0 0 1 176 92" fill="none" stroke="currentColor" class="text-slate-200 dark:text-slate-800" stroke-width="14" stroke-linecap="round" />
+              <path d="M 24 92 A 76 76 0 0 1 124 20" fill="none" stroke="#0ea5e9" stroke-width="14" stroke-linecap="round" />
+              <path d="M 124 20 A 76 76 0 0 1 162 48" fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round" />
+              <path d="M 162 48 A 76 76 0 0 1 176 92" fill="none" stroke="#ef4444" stroke-width="14" stroke-linecap="round" />
+              <g class="gauge-needle">
+                <line x1="100" y1="92" x2="100" y2="30" stroke="currentColor" class="text-slate-900 dark:text-white" stroke-width="3.5" stroke-linecap="round" />
+                <circle cx="100" cy="92" r="7" fill="#0b4f8c" stroke="white" stroke-width="2" />
+              </g>
+            </svg>
+            <p class="mt-1 text-center font-mono text-[10px] sm:text-[11px] tracking-wider text-slate-500 dark:text-slate-400">
+              RANGO IDEAL · <span class="text-brand-600 dark:text-sky-400 font-semibold">ATENCIÓN 13:00 A 21:00 HS</span>
+            </p>
+          </div>
+
+          <!-- Refrigerant Badges Row -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">Gases y sistemas:</span>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="rounded-md border border-sky-200 dark:border-sky-800/80 bg-sky-50 dark:bg-sky-950/60 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-800 dark:text-sky-300">R-134a</span>
+              <span class="rounded-md border border-sky-200 dark:border-sky-800/80 bg-sky-50 dark:bg-sky-950/60 px-2 py-0.5 font-mono text-[11px] font-semibold text-sky-800 dark:text-sky-300">R-600a</span>
+              <span class="rounded-md border border-cyan-200 dark:border-cyan-800/80 bg-cyan-50 dark:bg-cyan-950/60 px-2 py-0.5 font-mono text-[11px] font-semibold text-cyan-800 dark:text-cyan-300">R-410A</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- Services Section -->
+  <section id="servicios" class="mx-auto flex w-full max-w-6xl scroll-mt-[69px] flex-col justify-center px-5 py-10 sm:px-6 sm:py-14 lg:py-12">
+    <div class="max-w-2xl">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 dark:text-sky-400">Servicios principales</p>
+      <h2 class="mt-1.5 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+        Especialistas en frío y lavado, pero arreglamos de todo
+      </h2>
+      <p class="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+        Tocá cualquier tarjeta para armar tu consulta directa según tu equipo.
+      </p>
+    </div>
+
+    <!-- Grilla pareja: 2x2 en celu y tablet, 4 en fila en compu -->
+    <div class="mt-6 sm:mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-5">
+      <!-- Card 1: Heladeras y Freezers -->
+      <article class="frost-card flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 dark:bg-sky-900/50 text-brand-600 dark:text-sky-300">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2"></rect>
+                <line x1="5" y1="10" x2="19" y2="10"></line>
+                <line x1="9" y1="6" x2="9" y2="7"></line>
+                <line x1="9" y1="14" x2="9" y2="16"></line>
+              </svg>
+            </div>
+            <span class="hidden sm:inline-flex rounded-md border border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-700 dark:text-sky-300">R-134a</span>
+          </div>
+
+          <h3 class="mt-3 sm:mt-4 text-sm sm:text-lg font-bold leading-snug text-slate-900 dark:text-white">Heladeras y Freezers</h3>
+          <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Cíclicas y No Frost. Carga de gas, fugas, motor y burletes.
+          </p>
+        </div>
+
+        <button type="button" data-select-appliance="Heladera / Freezer"
+          class="mt-4 sm:mt-5 min-h-[40px] w-full rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 px-2 py-2 text-xs sm:text-sm font-semibold text-brand-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/60 active:scale-[0.98] transition">
+          Consultar
+        </button>
+      </article>
+
+      <!-- Card 2: Lavarropas -->
+      <article class="frost-card flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="2" width="18" height="20" rx="2"></rect>
+                <circle cx="12" cy="13" r="5"></circle>
+                <path d="M8 6h.01M11 6h.01"></path>
+                <path d="M9 13a3 3 0 0 0 6 0"></path>
+              </svg>
+            </div>
+            <span class="hidden sm:inline-flex rounded-md border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">AUTO / SEMI</span>
+          </div>
+
+          <h3 class="mt-3 sm:mt-4 text-sm sm:text-lg font-bold leading-snug text-slate-900 dark:text-white">Lavarropas</h3>
+          <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Frontal y superior. Rulemanes, bombas, correas y plaquetas.
+          </p>
+        </div>
+
+        <button type="button" data-select-appliance="Lavarropas"
+          class="mt-4 sm:mt-5 min-h-[40px] w-full rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/50 px-2 py-2 text-xs sm:text-sm font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 active:scale-[0.98] transition">
+          Consultar
+        </button>
+      </article>
+
+      <!-- Card 3: Pequeños Electrodomésticos -->
+      <article class="frost-card flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path>
+              </svg>
+            </div>
+            <span class="hidden sm:inline-flex rounded-md border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-700 dark:text-amber-300">HOGAR</span>
+          </div>
+
+          <h3 class="mt-3 sm:mt-4 text-sm sm:text-lg font-bold leading-snug text-slate-900 dark:text-white">Equipos Chicos</h3>
+          <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Aspiradoras, licuadoras, ventiladores, microondas y más.
+          </p>
+        </div>
+
+        <button type="button" data-select-appliance="Electrodoméstico chico"
+          class="mt-4 sm:mt-5 min-h-[40px] w-full rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/40 px-2 py-2 text-xs sm:text-sm font-semibold text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 active:scale-[0.98] transition">
+          Consultar
+        </button>
+      </article>
+
+        <!-- Card 4: Aires Acondicionados -->
+        <article class="frost-card flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-100 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v20M2 12h20"></path>
+                  <path d="m19 5-14 14M5 5l14 14"></path>
+                </svg>
+              </div>
+              <span class="hidden sm:inline-flex rounded-md border border-cyan-200 dark:border-cyan-800 bg-cyan-50 dark:bg-cyan-950/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-cyan-700 dark:text-cyan-300">R-410A</span>
+            </div>
+
+            <h3 class="mt-3 sm:mt-4 text-sm sm:text-lg font-bold leading-snug text-slate-900 dark:text-white">Aires Acondicionados</h3>
+            <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              Equipos split. Service, limpieza, carga de gas y revisión.
+            </p>
+          </div>
+
+          <button type="button" data-select-appliance="Aire acondicionado"
+            class="mt-4 sm:mt-5 min-h-[40px] w-full rounded-xl border border-cyan-200 dark:border-cyan-800 bg-cyan-50/70 dark:bg-cyan-950/40 px-2 py-2 text-xs sm:text-sm font-semibold text-cyan-800 dark:text-cyan-300 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 active:scale-[0.98] transition">
+            Consultar
+          </button>
+        </article>
+    </div>
+  </section>
+
+  <!-- How We Work (3 Steps) -->
+  <section id="como-trabajamos" class="scroll-mt-[69px] flex lg:min-h-[calc(100svh-69px)] flex-col justify-center border-y border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900/50">
+    <div class="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-12">
+      <div class="text-center max-w-xl mx-auto">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 dark:text-sky-400">Proceso simple</p>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Cómo trabajamos</h2>
+      </div>
+
+      <div class="mt-8 sm:mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-5 sm:p-6">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 font-mono text-sm font-bold text-white">01</span>
+          <h3 class="mt-4 text-lg font-bold text-slate-900 dark:text-white">Nos escribís por WhatsApp</h3>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            Elegís qué equipo es, contás brevemente qué falla hace y coordinamos el día que te quede cómodo.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-5 sm:p-6">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 font-mono text-sm font-bold text-white">02</span>
+          <h3 class="mt-4 text-lg font-bold text-slate-900 dark:text-white">Revisamos a domicilio</h3>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            Pasamos entre las 13 y las 21 hs por tu casa en GBA o CABA, diagnosticamos el problema y te damos un presupuesto claro.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-5 sm:p-6 sm:col-span-2 lg:col-span-1">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 font-mono text-sm font-bold text-white">03</span>
+          <h3 class="mt-4 text-lg font-bold text-slate-900 dark:text-white">Reparación con garantía</h3>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            Probamos el equipo funcionando delante tuyo y te dejamos la garantía escrita por el trabajo realizado.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-8 flex justify-center">
+        <a href="#contacto" class="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-5 py-2.5 text-center text-xs sm:text-sm font-semibold text-brand-700 dark:text-sky-300 hover:border-brand-300 dark:hover:border-sky-600 active:scale-[0.98] transition">
+          ¿Querés coordinar una visita? Escribinos ahora
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guarantee & Metallic Spec Plate Section -->
+  <section id="garantia" class="mx-auto flex lg:min-h-[calc(100svh-69px)] w-full max-w-6xl scroll-mt-[69px] items-center px-4 py-12 sm:px-6 sm:py-16 lg:py-12">
+    <div class="grid w-full items-center gap-8 lg:gap-10 lg:grid-cols-12">
+      <!-- Copy -->
+      <div class="lg:col-span-6">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 dark:text-sky-400">Confianza y respaldo</p>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Buena onda, honestidad y trabajo garantizado
+        </h2>
+        <p class="mt-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+          Sabemos lo incómodo que es quedarse sin heladera o sin lavarropas. Por eso respondemos rápido, te explicamos la falla en español simple y te decimos la posta sobre si conviene reparar o no.
+        </p>
+
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+            <p class="font-mono text-xs text-slate-500 dark:text-slate-400">COBERTURA</p>
+            <p class="mt-1 text-base font-bold text-slate-900 dark:text-white">GBA y CABA</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+            <p class="font-mono text-xs text-slate-500 dark:text-slate-400">HORARIO</p>
+            <p class="mt-1 text-base font-bold text-slate-900 dark:text-white">13:00 a 21:00 hs</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metallic Nameplate -->
+      <div class="lg:col-span-6">
+        <div class="spec-plate rounded-2xl border border-slate-400/70 dark:border-slate-600 px-5 py-7 sm:p-8 text-slate-900 dark:text-slate-100">
+          <span class="rivet top-2.5 left-2.5 sm:top-3 sm:left-3"></span>
+          <span class="rivet top-2.5 right-2.5 sm:top-3 sm:right-3"></span>
+          <span class="rivet bottom-2.5 left-2.5 sm:bottom-3 sm:left-3"></span>
+          <span class="rivet bottom-2.5 right-2.5 sm:bottom-3 sm:right-3"></span>
+
+          <div class="border-b-2 border-slate-700/60 dark:border-slate-500/60 pb-3">
+            <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-700 dark:text-slate-300">Placa de características</p>
+            <h3 class="font-mono text-lg sm:text-xl font-bold tracking-tight">REFRIGERACIÓN LEO</h3>
+          </div>
+
+          <dl class="mt-4 divide-y divide-slate-500/35 dark:divide-slate-600/50 font-mono text-xs sm:text-sm">
+            <div class="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 py-2">
+              <dt class="text-slate-700 dark:text-slate-400">TIPO DE SERVICIO:</dt>
+              <dd class="font-bold sm:text-right">TÉCNICO A DOMICILIO</dd>
+            </div>
+            <div class="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 py-2">
+              <dt class="text-slate-700 dark:text-slate-400">ESPECIALIDAD:</dt>
+              <dd class="font-bold sm:text-right">HELADERAS · LAVARROPAS</dd>
+            </div>
+            <div class="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 py-2">
+              <dt class="text-slate-700 dark:text-slate-400">ZONA DE TRABAJO:</dt>
+              <dd class="font-bold sm:text-right">PROV. BS. AS. &amp; CABA</dd>
+            </div>
+            <div class="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 py-2">
+              <dt class="text-slate-700 dark:text-slate-400">REFRIGERANTES:</dt>
+              <dd class="font-bold sm:text-right">R-134a / R-600a / R-410A</dd>
+            </div>
+            <div class="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 py-2">
+              <dt class="text-slate-700 dark:text-slate-400">USO EFICIENTE:</dt>
+              <dd class="font-bold sm:text-right">A/A REC. 24°C</dd>
+            </div>
+          </dl>
+
+          <p class="mt-4 text-center font-mono text-[10px] tracking-[0.2em] text-slate-700 dark:text-slate-400">
+            ATENCIÓN PERSONALIZADA · SERIE RL-2026
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive WhatsApp Builder Contact Section -->
+  <section id="contacto" class="scroll-mt-[69px] flex lg:min-h-[calc(100svh-69px)] flex-col justify-center border-t border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900/50">
+    <div class="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 sm:py-16 lg:py-12">
+      <div class="text-center max-w-2xl mx-auto">
+        <p class="font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 dark:text-sky-400">Contacto rápido</p>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Armá tu mensaje y escribile a Leo
+        </h2>
+        <p class="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+          Elegí el electrodoméstico, contanos brevemente qué le pasa y te abrimos WhatsApp con todo ya redactado.
+        </p>
+      </div>
+
+      <div class="mt-8 sm:mt-10 grid gap-6 lg:gap-8 lg:grid-cols-12 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-4 sm:p-6 md:p-8 shadow-sm">
+        <!-- Form Controls -->
+        <div class="lg:col-span-7 space-y-5">
+          <div>
+            <label class="block text-sm font-semibold text-slate-900 dark:text-white mb-2.5">1. ¿Qué electrodoméstico querés revisar?</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="applianceOptions">
+              <button type="button" data-value="Heladera / Freezer" class="appliance-btn min-h-[44px] rounded-xl border-2 border-brand-600 bg-brand-50 dark:bg-brand-950/60 px-3.5 py-2.5 text-sm font-semibold text-brand-700 dark:text-sky-300 active:scale-[0.98] transition-all">
+                ❄️ Heladera / Freezer
+              </button>
+              <button type="button" data-value="Lavarropas" class="appliance-btn min-h-[44px] rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-brand-300 active:scale-[0.98] transition-all">
+                🧺 Lavarropas
+              </button>
+              <button type="button" data-value="Electrodoméstico chico" class="appliance-btn min-h-[44px] rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-brand-300 active:scale-[0.98] transition-all">
+                ⚡ Electrodoméstico chico
+              </button>
+              <button type="button" data-value="Aire acondicionado" class="appliance-btn min-h-[44px] rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-brand-300 active:scale-[0.98] transition-all">
+                🌬️ Aire acondicionado
+              </button>
+              <button type="button" data-value="Otro" class="appliance-btn sm:col-span-2 min-h-[44px] rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-brand-300 active:scale-[0.98] transition-all">
+                🔧 Otro (especificar)
+              </button>
+            </div>
+          </div>
+
+          <!-- Conditional Input for Custom Appliance -->
+          <div id="customApplianceWrap" class="hidden">
+            <label for="customAppliance" class="block text-sm font-semibold text-slate-900 dark:text-white mb-1.5">Especificá qué equipo es</label>
+            <input id="customAppliance" type="text" placeholder="Ej: aspiradora, licuadora, microondas, ventilador..."
+              class="w-full min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+          </div>
+
+          <div>
+            <label for="zoneInput" class="block text-sm font-semibold text-slate-900 dark:text-white mb-1.5">2. Barrio / Localidad (opcional)</label>
+            <input id="zoneInput" type="text" placeholder="Ej: Ituzaingó, Castelar, Ramos, Caballito..."
+              class="w-full min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+          </div>
+
+          <div>
+            <label for="issueInput" class="block text-sm font-semibold text-slate-900 dark:text-white mb-1.5">3. Contanos brevemente la falla (opcional)</label>
+            <textarea id="issueInput" rows="3" placeholder="Ej: no enfría abajo pero el freezer sí, hace ruido al centrifugar, no enciende..."
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 resize-none"></textarea>
+          </div>
+        </div>
+
+        <!-- Live WhatsApp Preview -->
+        <div class="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-emerald-200 dark:border-emerald-900/70 bg-white dark:bg-slate-950 p-4 sm:p-5">
+          <div>
+            <div class="flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+              <span class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Vista previa de WhatsApp</span>
+            </div>
+            <div class="mt-4 rounded-2xl rounded-tl-sm bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-100 dark:border-emerald-900/50 p-4 text-sm leading-relaxed text-slate-800 dark:text-emerald-100 whitespace-pre-line break-words" id="messagePreview"></div>
+          </div>
+
+          <a id="sendWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer"
+            class="mt-6 min-h-[48px] inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition-all md:hover:-translate-y-0.5">
+            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .1 5.36.1 11.95c0 2.1.55 4.16 1.6 5.97L0 24l6.26-1.64a11.92 11.92 0 0 0 5.8 1.48h.01c6.59 0 11.95-5.37 11.95-11.96 0-3.19-1.24-6.2-3.5-8.4Zm-8.46 18.34h-.01a9.9 9.9 0 0 1-5.05-1.39l-.36-.22-3.72.98.99-3.62-.24-.37a9.9 9.9 0 0 1-1.52-5.25c0-5.46 4.45-9.91 9.92-9.91 2.65 0 5.14 1.03 7.01 2.91a9.86 9.86 0 0 1 2.9 7.01c0 5.47-4.45 9.86-9.92 9.86Zm5.44-7.42c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.13-.27-.2-.57-.35Z"/>
+            </svg>
+            Enviar por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Accordion -->
+  <section id="faq" class="mx-auto flex lg:min-h-[calc(100svh-69px)] w-full max-w-4xl scroll-mt-[69px] flex-col justify-center px-4 py-12 sm:px-6 sm:py-16 lg:py-12">
+    <div class="text-center">
+      <p class="font-mono text-xs font-semibold uppercase tracking-widest text-brand-600 dark:text-sky-400">Dudas comunes</p>
+      <h2 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">Preguntas frecuentes</h2>
+    </div>
+
+    <div class="mt-8 space-y-3">
+      <details class="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5" open>
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-sm sm:text-base text-slate-900 dark:text-white">
+          ¿Hacen visitas a domicilio?
+          <span class="shrink-0 text-brand-600 dark:text-sky-400 transition-transform group-open:rotate-45 text-xl leading-none">+</span>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          Sí, es nuestro fuerte. Vamos directamente a tu casa para que no tengas que mover una heladera ni un lavarropas.
+        </p>
+      </details>
+
+      <details class="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-sm sm:text-base text-slate-900 dark:text-white">
+          ¿Por qué zonas trabajan?
+          <span class="shrink-0 text-brand-600 dark:text-sky-400 transition-transform group-open:rotate-45 text-xl leading-none">+</span>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          Nos movemos por distintas zonas de Provincia de Buenos Aires (GBA) y Capital Federal (CABA). Escribinos tu barrio por WhatsApp y te confirmamos al toque si llegamos.
+        </p>
+      </details>
+
+      <details class="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-sm sm:text-base text-slate-900 dark:text-white">
+          ¿En qué horario atienden?
+          <span class="shrink-0 text-brand-600 dark:text-sky-400 transition-transform group-open:rotate-45 text-xl leading-none">+</span>
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          Atendemos y coordinamos visitas aproximadamente de <strong>13:00 a 21:00 hs</strong>. Si necesitás dejar tu consulta fuera de ese horario, escribinos igual y te respondemos apenas estemos libres.
+        </p>
+      </details>
+    </div>
+
+    <p class="mt-8 text-center text-sm text-slate-500 dark:text-slate-400">
+      ¿Tenés otra consulta? <a href="#contacto" class="font-semibold text-brand-600 dark:text-sky-400 hover:underline">Mandanos un mensaje por WhatsApp</a> y te respondemos a la brevedad.
+    </p>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-center sm:flex-row sm:px-6 sm:text-left">
+      <div>
+        <p class="font-extrabold text-slate-900 dark:text-white">Refrigeración Leo</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Servicio técnico a domicilio · Heladeras, lavarropas y pequeños electrodomésticos</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-mono text-slate-500 dark:text-slate-400">
+        <span>13:00 a 21:00 HS</span>
+        <span class="hidden sm:inline">•</span>
+        <span>GBA &amp; CABA</span>
+        <span class="hidden sm:inline">•</span>
+        <span class="text-cyan-700 dark:text-cyan-400">24°C Modo Ahorro</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
